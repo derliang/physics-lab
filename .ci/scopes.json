@@ -1,0 +1,46 @@
+{
+  "shell": "sh",
+  "full": [
+    "py=$(command -v python3 || command -v python) || { echo '[pre-push] 找不到 Python 3，請先安裝 Python 3（環境問題，不是測試失敗）。' >&2; exit 1; }; \"$py\" scripts/test_build_catalog.py"
+  ],
+  "gate": [
+    "python scripts/test_build_catalog.py",
+    "python .ci/check_catalog.py"
+  ],
+  "tiers": [
+    {
+      "name": "純文件（目錄產生器測試不讀）",
+      "match": [
+        "AGENTS.md",
+        "ANIMATION_STANDARD.md",
+        "CATALOG_VISIBILITY.md",
+        "CLAUDE.md",
+        "PLATFORM_CHECK.md",
+        "PROJECT_SPEC.md",
+        "PUBLISHING.md",
+        "README.md",
+        "docs/archive/*",
+        "docs/design/*"
+      ],
+      "run": []
+    },
+    {
+      "name": "上架範本（產生器測試會讀 manifest.json／icon.svg 範本）",
+      "match": [
+        "docs/templates/*"
+      ],
+      "run": [
+        "python scripts/test_build_catalog.py"
+      ]
+    },
+    {
+      "name": "動畫資料夾（單元測試不讀；改跑與部署前相同的上架檢查，不寫檔）",
+      "match": [
+        "simulations/*"
+      ],
+      "run": [
+        "python .ci/check_catalog.py"
+      ]
+    }
+  ]
+}
